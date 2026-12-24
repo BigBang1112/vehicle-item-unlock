@@ -13,4 +13,4 @@ Normally, a title only lists items from environments it has. A car saved in Cany
 
 - The item file has to be **in the same place** as in the title pack. For `Vehicles\LagoonCar.Item.Gbx`, that's `Items\Vehicles\LagoonCar.Item.Gbx` in your user folder. Without the file, the car still can't be used.
 - Up to 64 different item files can be opened. To open more, turn the plugin off and on again.
-- To drive vehicles other than the stock StadiumCar (not its item variant) on Stadium maps, you still need the Stadium Unlock plugin.
+- To drive stocked vehicles other than the StadiumCar (not its item variants) on Stadium maps, you still need the Stadium Unlock plugin.
