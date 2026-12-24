@@ -1,25 +1,21 @@
 // Also written in the code of WriteFileLookup
 const uint c_maxLoadedVehicles = 64;
 
-// Parts of the allocated memory, which starts with the wrapper. It has to stay a single block, because
-// Dev::Free can release the wrong one when there are more of them, which crashes the game.
+// Parts of the memory given to the wrapper, which starts with its code. They end at 428h and have to fit in
+// front of c_profileSkinOffset.
 const uint c_fileLookupOffset = 0x100;
 
-// 00h CFastStringInt name, 10h SScope scope, 20h amount of opened items, 28h their articles
+// 00h CFastStringInt name, 10h SScope scope, 20h amount of opened items, 28h their articles. The articles are
+// left alone when the memory is freed, because loaded vehicles still point to them.
 const uint c_filesOffset = 0x200;
 
-class VehicleWrapper
+class ItemUnlockWrapper
 {
     private uint64 m_address = 0;
 
-    bool Write(uint64 getArticle, uint64 catalog)
+    bool Write(uint64 address, uint64 getArticle, uint64 catalog)
     {
-        m_address = Dev::Allocate(c_filesOffset + 0x28 + c_maxLoadedVehicles * 8, true);
-
-        if (m_address == 0) {
-            warn("Vehicle Item Unlock wasn't applied, because memory couldn't be allocated. Restart the game and try again.");
-            return false;
-        }
+        m_address = address;
 
         if (!WriteFileLookup()) {
             return false;
@@ -50,7 +46,7 @@ class VehicleWrapper
         Dev::Patch(m_address, code);
 
         if (Dev::ReadUInt8(m_address) != 0x41 || Dev::ReadUInt8(m_address + 0x51) != 0xC3) {
-            warn("Vehicle Item Unlock wasn't applied, because its code couldn't be written. Restart the game and try again.");
+            warn("The item unlock wasn't applied, because its code couldn't be written. Restart the game and try again.");
             return false;
         }
 
@@ -61,15 +57,6 @@ class VehicleWrapper
     uint64 GetEntryPoint(bool isAlwaysVehicle)
     {
         return isAlwaysVehicle ? m_address : m_address + 6;
-    }
-
-    // The opened articles are left alone, because loaded vehicles still point to them
-    void Free()
-    {
-        if (m_address != 0) {
-            Dev::Free(m_address);
-            m_address = 0;
-        }
     }
 
     private bool WriteFileLookup()
@@ -87,7 +74,7 @@ class VehicleWrapper
         uint64 typeSite = Dev::FindPattern("48 8B F0 48 85 C0 75 27 48 8B CF E8 ?? ?? ?? ?? 85 C0 0F 85 ?? ?? ?? ?? 48 8B CF E8");
 
         if (nameSite == 0 || fileSite == 0 || buildSite == 0 || typeSite == 0) {
-            warn("Vehicle Item Unlock wasn't applied, because the game code for opening items wasn't found. Check for a newer version of the plugin.");
+            warn("The item unlock wasn't applied, because the game code for opening items wasn't found. Check for a newer version of the plugin.");
             return false;
         }
 
@@ -166,7 +153,7 @@ class VehicleWrapper
         Dev::Patch(fileLookup, code);
 
         if (Dev::ReadUInt8(fileLookup) != 0x53 || Dev::ReadUInt8(fileLookup + 0xC3) != 0xC3) {
-            warn("Vehicle Item Unlock wasn't applied, because its code couldn't be written. Restart the game and try again.");
+            warn("The item unlock wasn't applied, because its code couldn't be written. Restart the game and try again.");
             return false;
         }
 
